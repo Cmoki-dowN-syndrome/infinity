@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b16">
+<title>INFINITY — математическая вселенная</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #080b16;
+  color: #eef3ff;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  text-align: center;
+  padding: 38px 15px 25px;
+}
+
+h1 {
+  font-size: clamp(35px, 7vw, 65px);
+  margin: 12px 0;
+  background: linear-gradient(90deg,#7df5d0,#a79cff,#ff9ad5);
+  color: transparent;
+  background-clip: text;
+}
+
+header p {
+  color: #aab8d2;
+  line-height: 1.6;
+}
+
+main {
+  width: min(1050px,94%);
+  margin: auto;
+}
+
+.canvas-box {
+  border: 1px solid #354363;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #03050b;
+  box-shadow: 0 15px 60px #0009;
+  position: relative;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 65vh;
+  min-height: 340px;
+  max-height: 700px;
+  touch-action: none;
+  cursor: grab;
+}
+
+.hint {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  font-size: 12px;
+  color: #b9c9e8;
+  background: #080b16cc;
+  padding: 8px 12px;
+  border-radius: 20px;
+  pointer-events: none;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 12px;
+  margin: 15px 0;
+}
+
+.control, .card {
+  background: #111a2d;
+  border: 1px solid #293754;
+  border-radius: 15px;
+  padding: 16px;
+}
+
+label {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  color: #dce8ff;
+  font-size: 13px;
+}
+
+output { color: #80f3d0; }
+
+input[type=range] {
+  width: 100%;
+  accent-color: #80f3d0;
+}
+
+select, button {
+  background: #17243b;
+  color: white;
+  border: 1px solid #405273;
+  border-radius: 10px;
+  padding: 11px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+  margin: 15px 0 25px;
+}
+
+button:hover {
+  border-color: #80f3d0;
+}
+
+.primary {
+  background: linear-gradient(100deg,#67dfc1,#a69aff);
+  color: #07101a;
+  font-weight: bold;
+  border: none;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.card h2 {
+  font-size: 19px;
+  margin-top: 0;
+}
+
+.card p {
+  color: #b0bfd8;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.formula {
+  text-align: center;
+  font-family: Georgia,serif;
+  font-size: 26px;
+  color: #a99eff;
+  padding: 15px;
+  background: #080e1c;
+  border-radius: 12px;
+}
+
+.result {
+  font-size: 27px;
+  color: #80f3d0;
+  font-weight: bold;
+}
+
+footer {
+  text-align: center;
+  color: #74829d;
+  font-size: 12px;
+  padding: 30px 10px;
+}
+
+@media(max-width:650px) {
+  .controls { grid-template-columns: 1fr 1fr; }
+  .content { grid-template-columns: 1fr; }
+  .buttons { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div style="letter-spacing:5px;color:#80f3d0;font-size:12px">
+    MATHEMATICAL UNIVERSE
+  </div>
+  <h1>INFINITY</h1>
+  <p>
+    Одна формула. Бесконечное множество форм.<br>
+    Исследуй геометрию, которая никогда не заканчивается.
+  </p>
+</header>
+
+<main>
+
+<div class="canvas-box">
+  <canvas id="canvas"></canvas>
+  <div class="hint">
+    Колесо мыши — приближение · Перетаскивание — перемещение · Нажатие — приблизить
+  </div>
+</div>
+
+<div class="controls">
+
+  <div class="control">
+    <label>
+      Закручивание
+      <output id="bValue">0.18</output>
+    </label>
+    <input id="b" type="range"
+      min="0.05" max="0.5" step="0.01" value="0.18">
+  </div>
+
+  <div class="control">
+    <label>
+      Масштаб
+      <output id="zoomValue">1.0×</output>
+    </label>
+    <input id="zoom" type="range"
+      min="0.5" max="10" step="0.1" value="1">
+  </div>
+
+  <div class="control">
+    <label>Цвет</label>
+    <select id="palette">
+      <option value="aurora">Северное сияние</option>
+      <option value="fire">Космический огонь</option>
+      <option value="ocean">Океан</option>
+      <option value="pink">Неоновый розовый</option>
+    </select>
+  </div>
+
+</div>
+
+<div class="buttons">
+  <button class="primary" id="surprise">✦ Удиви меня</button>
+  <button id="reset">↺ Сбросить</button>
+  <button id="experiment">🎲 Эксперимент вероятности</button>
+</div>
+
+<div class="content">
+
+  <div class="card">
+    <h2>Математика бесконечности</h2>
+
+    <div class="formula">
+      r = a · e<sup>bθ</sup>
+    </div>
+
+    <p>
+      Это уравнение логарифмической спирали.
+      Оно описывает зависимость расстояния от центра
+      от угла поворота.
+    </p>
+
+    <p>
+      <b>a</b> — начальный масштаб спирали.<br>
+      <b>e</b> — математическая константа Эйлера.<br>
+      <b>b</b> — коэффициент закручивания.<br>
+      <b>θ</b> — угол поворота в радианах.
+    </p>
+
+    <p>
+      При увеличении угла радиус растёт экспоненциально.
+      При движении в обратную сторону спираль бесконечно
+      приближается к центру.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Математика вокруг нас</h2>
+
+    <p>
+      <b>Геометрия:</b> полярные координаты, углы,
+      расстояния и масштабирование.
+    </p>
+
+    <p>
+      <b>Алгебра:</b> экспоненциальная функция,
+      переменные и математические зависимости.
+    </p>
+
+    <p>
+      <b>Вероятность:</b> случайный выбор точек
+      и вычисление доли точек, попавших в область
+      вокруг спирали.
+    </p>
+
+    <div id="result">
+      <div class="result">∞</div>
+      <p>Проведи эксперимент, чтобы увидеть результат.</p>
+    </div>
+  </div>
+
+</div>
+
+</main>
+
+<footer>
+  INFINITY · Геометрия, алгебра и вероятность · 2026
+</footer>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const $ = id => document.getElementById(id);
+
+let scale = 115;
+let centerX = 0;
+let centerY = 0;
+let b = 0.18;
+let dragging = false;
+let moved = false;
+let lastX = 0;
+let lastY = 0;
+let width, height, dpr;
+
+const palettes = {
+  aurora: ["#6df5d0","#68aaff","#a99aff","#f69bdc"],
+  fire: ["#ffdc77","#ff884d","#ff4e78","#ad59ff"],
+  ocean: ["#62efff","#258dce","#5579ff","#a4f5ff"],
+  pink: ["#ff85d9","#b56cff","#7c8bff","#ffc2ed"]
+};
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+
+  width = rect.width;
+  height = rect.height;
+
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  draw();
+}
+
+function spiralPoint(t) {
+  const radius = 0.12 * Math.exp(b*t);
+
+  return {
+    x: radius * Math.cos(t),
+    y: radius * Math.sin(t)
+  };
+}
+
+function draw() {
+  if (!width || !height) return;
+
+  ctx.clearRect(0,0,width,height);
+
+  ctx.fillStyle = "#03050b";
+  ctx.fillRect(0,0,width,height);
+
+  const cx = width/2 - centerX*scale;
+  const cy = height/2 + centerY*scale;
+
+  // Координатная сетка
+  ctx.strokeStyle = "#18243b";
+  ctx.lineWidth = 0.7;
+
+  for(let x=cx%50; x<width; x+=50) {
+    ctx.beginPath();
+    ctx.moveTo(x,0);
+    ctx.lineTo(x,height);
+    ctx.stroke();
+  }
+
+  for(let y=cy%50; y<height; y+=50) {
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    ctx.lineTo(width,y);
+    ctx.stroke();
+  }
+
+  // Центральные оси
+  ctx.strokeStyle = "#354260";
+  ctx.lineWidth = 1;
+
+  ctx.beginPath();
+  ctx.moveTo(cx,0);
+  ctx.lineTo(cx,height);
+  ctx.moveTo(0,cy);
+  ctx.lineTo(width,cy);
+  ctx.stroke();
+
+  // Динамическое определение видимого диапазона спирали
+  const maxRadius =
+    (Math.hypot(width,height)/2 +
+    Math.hypot(cx-width/2,cy-height/2) + 10) / scale;
+
+  const minRadius = 0.5 / scale;
+
+  let tMin = Math.log(minRadius/0.12)/b;
+  let tMax = Math.log(maxRadius/0.12)/b;
+
+  tMin = Math.max(tMin,-700);
+  tMax = Math.min(tMax,700);
+
+  const steps = Math.min(
+    100000,
+    Math.max(1000,Math.ceil((tMax-tMin)*100))
+  );
+
+  const colors = palettes[$("palette").value];
+
+  // Свечение
+  ctx.shadowBlur = 12;
+  ctx.shadowColor = colors[1];
+  ctx.lineWidth = 2;
+
+  let previous = null;
+
+  for(let i=0;i<=steps;i++) {
+    const t = tMin + (tMax-tMin)*i/steps;
+    const p = spiralPoint(t);
+
+    const x = cx + p.x*scale;
+    const y = cy - p.y*scale;
+
+    if(!previous) {
+      previous = {x,y};
+      continue;
+    }
+
+    const colorIndex =
+      Math.floor(i/steps*(colors.length-1));
+
+    ctx.strokeStyle = colors[colorIndex];
+
+    ctx.beginPath();
+    ctx.moveTo(previous.x,previous.y);
+    ctx.lineTo(x,y);
+    ctx.stroke();
+
+    previous = {x,y};
+  }
+
+  ctx.shadowBlur = 0;
+
+  // Центральная точка
+  ctx.fillStyle = "#ffffff";
+  ctx.shadowBlur = 15;
+  ctx.shadowColor = colors[0];
+  ctx.beginPath();
+  ctx.arc(cx,cy,3,0,Math.PI*2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+}
+
+function zoomAt(x,y,factor) {
+  const wx = centerX + (x-width/2)/scale;
+  const wy = centerY - (y-height/2)/scale;
+
+  scale = Math.max(0.000001,
+    Math.min(100000000,scale*factor));
+
+  centerX = wx - (x-width/2)/scale;
+  centerY = wy + (y-height/2)/scale;
+
+  updateZoom();
+  draw();
+}
+
+function updateZoom() {
+  $("zoomValue").textContent =
+    (scale/115).toFixed(2)+"×";
+  $("zoom").value =
+    Math.max(.5,Math.min(10,scale/115));
+}
+
+// Масштабирование колёсиком
+canvas.addEventListener("wheel",e=>{
+  e.preventDefault();
+
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX-rect.left;
+  const y = e.clientY-rect.top;
+
+  zoomAt(x,y,e.deltaY<0?1.25:0.8);
+},{passive:false});
+
+// Перетаскивание
+canvas.addEventListener("pointerdown",e=>{
+  dragging=true;
+  moved=false;
+  lastX=e.clientX;
+  lastY=e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+  canvas.style.cursor="grabbing";
+});
+
+canvas.addEventListener("pointermove",e=>{
+  if(!dragging)return;
+
+  const dx=e.clientX-lastX;
+  const dy=e.clientY-lastY;
+
+  if(Math.abs(dx)+Math.abs(dy)>2)moved=true;
+
+  centerX-=dx/scale;
+  centerY+=dy/scale;
+
+  lastX=e.clientX;
+  lastY=e.clientY;
+
+  draw();
+});
+
+canvas.addEventListener("pointerup",e=>{
+  dragging=false;
+  canvas.style.cursor="grab";
+
+  if(!moved) {
+    const rect=canvas.getBoundingClientRect();
+    zoomAt(e.clientX-rect.left,e.clientY-rect.top,2);
+  }
+});
+
+canvas.addEventListener("pointercancel",()=>{
+  dragging=false;
+});
+
+// Закручивание
+$("b").addEventListener("input",e=>{
+  b=+e.target.value;
+  $("bValue").textContent=b.toFixed(2);
+  draw();
+});
+
+// Ползунок масштаба
+$("zoom").addEventListener("input",e=>{
+  scale=115*(+e.target.value);
+  centerX=0;
+  centerY=0;
+  updateZoom();
+  draw();
+});
+
+// Палитра
+$("palette").addEventListener("change",draw);
+
+// Сброс
+$("reset").addEventListener("click",()=>{
+  scale=115;
+  centerX=0;
+  centerY=0;
+  b=0.18;
+
+  $("b").value=.18;
+  $("bValue").textContent="0.18";
+
+  updateZoom();
+  draw();
+});
+
+// Случайная настройка
+$("surprise").addEventListener("click",()=>{
+  b=0.07+Math.random()*0.4;
+  $("b").value=b;
+  $("bValue").textContent=b.toFixed(2);
+
+  const names=Object.keys(palettes);
+  $("palette").value=
+    names[Math.floor(Math.random()*names.length)];
+
+  scale=115;
+  centerX=0;
+  centerY=0;
+
+  updateZoom();
+  draw();
+});
+
+// Вероятностный эксперимент
+$("experiment").addEventListener("click",()=>{
+  const N=20000;
+  const band=0.12;
+  let hits=0;
+
+  const left=centerX-width/(2*scale);
+  const right=centerX+width/(2*scale);
+  const bottom=centerY-height/(2*scale);
+  const top=centerY+height/(2*scale);
+
+  for(let i=0;i<N;i++) {
+    const x=left+Math.random()*(right-left);
+    const y=bottom+Math.random()*(top-bottom);
+
+    const r=Math.hypot(x,y);
+    let belongs=false;
+
+    if(r>0) {
+      const theta=Math.atan2(y,x);
+      const k=Math.round(
+        (Math.log(r/0.12)/b-theta)/(2*Math.PI)
+      );
+
+      const difference=Math.abs(
+        Math.log(r/0.12)-b*(theta+2*Math.PI*k)
+      );
+
+      belongs=difference<band;
+    }
+
+    if(belongs)hits++;
+  }
+
+  const probability=hits/N*100;
+
+  $("result").innerHTML=`
+    <div class="result">${probability.toFixed(2)}%</div>
+    <p>
+      Из ${N.toLocaleString("ru-RU")} случайных точек
+      ${hits.toLocaleString("ru-RU")} попали
+      в выбранную область вокруг спирали.
+    </p>
+    <p>
+      Это экспериментальная оценка относительной
+      частоты попадания, а не вероятность
+      для всей бесконечной плоскости.
+    </p>
+  `;
+});
+
+window.addEventListener("resize",resize);
+resize();
+</script>
+
+</body>
+</html>
